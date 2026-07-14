@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raíces del Perú · Adivina la Cultura</title>
+<style>
+  :root{
+    --noche: #1B2A41;
+    --oro: #D4A017;
+    --barro: #B5482C;
+    --verde: #5C7A5C;
+    --arena: #EFE6D8;
+    --arena-osc: #E2D5BF;
+    --tinta: #2A2118;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background: var(--noche);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(212,160,23,0.08), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(181,72,44,0.10), transparent 45%);
+    color: var(--arena);
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    min-height: 100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+  }
+
+  .escalon{
+    width:100%;
+    max-width: 640px;
+    background: linear-gradient(180deg, #22334C, #1B2A41);
+    border-radius: 18px;
+    border: 1px solid rgba(212,160,23,0.25);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    overflow:hidden;
+  }
+
+  header{
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid rgba(212,160,23,0.2);
+    text-align:center;
+    position:relative;
+  }
+
+  .eyebrow{
+    font-family: 'Trebuchet MS', sans-serif;
+    letter-spacing: 3px;
+    font-size: 11px;
+    text-transform:uppercase;
+    color: var(--oro);
+    opacity:0.85;
+  }
+
+  h1{
+    font-size: 30px;
+    margin-top: 6px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .franja{
+    height:6px;
+    display:flex;
+  }
+  .franja span{flex:1;}
+  .franja .c{background:var(--barro);}
+  .franja .s{background:var(--oro);}
+  .franja .sel{background:var(--verde);}
+
+  main{ padding: 28px 32px 32px; }
+
+  /* --- pantalla de inicio --- */
+  #inicio p{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    color:#D9CFBB;
+    margin-bottom:22px;
+  }
+
+  .regiones{
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap:12px;
+    margin-bottom:22px;
+  }
+
+  .region-btn{
+    font-family:'Trebuchet MS', sans-serif;
+    border:none;
+    border-radius:12px;
+    padding: 16px 8px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:14px;
+    color:#1B2A41;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .region-btn:hover{ transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,0.35); }
+  .region-btn.costa{ background: var(--barro); color:#fff; }
+  .region-btn.sierra{ background: var(--oro); }
+  .region-btn.selva{ background: var(--verde); color:#fff; }
+  .region-btn small{ display:block; font-weight:400; opacity:0.85; margin-top:4px; font-size:11px;}
+
+  #jugar{
+    width:100%;
+    font-family:'Trebuchet MS', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    padding:14px;
+    border-radius:12px;
+    border:2px solid var(--oro);
+    background:transparent;
+    color:var(--oro);
+    cursor:pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  #jugar:hover{ background:var(--oro); color:var(--noche); }
+
+  /* --- pantalla de juego --- */
+  #juego{ display:none; }
+
+  .estado{
+    display:flex;
+    justify-content:space-between;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:12px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:#B7AD98;
+    margin-bottom:10px;
+  }
+
+  .barra-progreso{
+    height:6px;
+    background:rgba(255,255,255,0.08);
+    border-radius:4px;
+    overflow:hidden;
+    margin-bottom:24px;
+  }
+  .barra-progreso div{
+    height:100%;
+    background: var(--oro);
+    width:0%;
+    transition: width .3s ease;
+  }
+
+  .tarjeta-pista{
+    background: rgba(239,230,216,0.06);
+    border-left: 4px solid var(--oro);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+    font-size: 17px;
+    line-height:1.55;
+  }
+
+  .opciones{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+  }
+
+  .opcion{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:14px;
+    font-weight:600;
+    padding:14px 10px;
+    border-radius:10px;
+    border:1.5px solid rgba(212,160,23,0.3);
+    background: rgba(255,255,255,0.03);
+    color: var(--arena);
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .opcion:hover:not(:disabled){
+    border-color: var(--oro);
+    background: rgba(212,160,23,0.1);
+  }
+  .opcion:disabled{ cursor:default; }
+  .opcion.correcta{ background: var(--verde); border-color:var(--verde); color:#fff; }
+  .opcion.incorrecta{ background: var(--barro); border-color:var(--barro); color:#fff; }
+
+  .siguiente{
+    display:none;
+    margin-top:20px;
+    width:100%;
+    font-family:'Trebuchet MS', sans-serif;
+    font-weight:700;
+    padding:14px;
+    border-radius:10px;
+    border:none;
+    background: var(--oro);
+    color:var(--noche);
+    cursor:pointer;
+  }
+
+  /* --- pantalla final --- */
+  #final{ display:none; text-align:center; }
+  #final .medalla{ font-size:52px; margin-bottom:6px; }
+  #final h2{ font-size:24px; margin-bottom:8px; }
+  #final p{ font-family:'Trebuchet MS', sans-serif; color:#D9CFBB; font-size:14px; margin-bottom:24px; }
+  #reiniciar{
+    width:100%;
+    font-family:'Trebuchet MS', sans-serif;
+    font-weight:700;
+    padding:14px;
+    border-radius:10px;
+    border:2px solid var(--oro);
+    background:transparent;
+    color:var(--oro);
+    cursor:pointer;
+  }
+  #reiniciar:hover{ background:var(--oro); color:var(--noche); }
+
+  @media (max-width:480px){
+    main{ padding:22px 20px 26px; }
+    header{ padding:22px 20px 16px; }
+    h1{ font-size:24px; }
+    .opciones{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="escalon">
+  <header>
+    <div class="eyebrow">Raíces del Perú</div>
+    <h1>Adivina la Cultura</h1>
+  </header>
+  <div class="franja"><span class="c"></span><span class="s"></span><span class="sel"></span></div>
+
+  <main>
+    <div id="inicio">
+      <p>Lee la pista y descubre a qué cultura del Perú pertenece. Elige qué regiones quieres jugar:</p>
+      <div class="regiones">
+        <button class="region-btn costa" data-region="costa">Costa<small>12 culturas</small></button>
+        <button class="region-btn sierra" data-region="sierra">Sierra<small>10 culturas</small></button>
+        <button class="region-btn selva" data-region="selva">Selva<small>10 culturas</small></button>
+      </div>
+      <button id="jugar">Comenzar juego (todas las regiones)</button>
+    </div>
+
+    <div id="juego">
+      <div class="estado">
+        <span id="contador">Pregunta 1 / 10</span>
+        <span id="puntaje">Aciertos: 0</span>
+      </div>
+      <div class="barra-progreso"><div id="progreso"></div></div>
+      <div class="tarjeta-pista" id="pista"></div>
+      <div class="opciones" id="opciones"></div>
+      <button class="siguiente" id="siguiente">Siguiente pregunta →</button>
+    </div>
+
+    <div id="final">
+      <div class="medalla">🏆</div>
+      <h2 id="resultado-titulo"></h2>
+      <p id="resultado-texto"></p>
+      <button id="reiniciar">Jugar de nuevo</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const culturas = {
+  costa: [
+    {n:"Caral", p:"Es considerada la civilización más antigua de América, con pirámides construidas hace más de 5,000 años en el valle de Supe."},
+    {n:"Paracas", p:"Es famosa por sus finos textiles bordados y las momias que se conservaron gracias al clima seco del desierto sureño."},
+    {n:"Chimú", p:"Construyó Chan Chan, la ciudadela de barro más grande de la América precolombina, cerca de Trujillo."},
+    {n:"Sechín", p:"Dejó muros de piedra tallados con escenas de guerreros, en un sitio ceremonial de la región Áncash."},
+    {n:"Nazca", p:"Es célebre por las enormes líneas y figuras trazadas en el desierto, que solo se aprecian bien desde el aire."},
+    {n:"Lima", p:"Levantó centros ceremoniales de adobe como Maranga y Pachacamac en los valles cercanos a la actual capital."},
+    {n:"Cupisnique", p:"Fue una cultura temprana de la costa norte cuya cerámica influyó en otros pueblos costeños posteriores."},
+    {n:"Mochica o Moche", p:"Se distinguió por su cerámica realista, los famosos huaco-retrato, y por las pirámides del Sol y la Luna."},
+    {n:"Chincha", p:"Fue un pueblo de hábiles comerciantes y navegantes de la costa sur, con una economía basada en el intercambio marítimo."},
+    {n:"Chavín", p:"Construyó un templo en forma de U con el Lanzón Monolítico en su interior; se le considera una cultura matriz de los Andes."},
+    {n:"Lambayeque o Sicán", p:"Es conocida por el Señor de Sicán y por su fina orfebrería en oro, en la costa norte del Perú."},
+    {n:"Chancay", p:"Destacó por sus textiles con figuras estilizadas y sus características muñecas de tela, cerca de Lima."}
+  ],
+  sierra: [
+    {n:"Wari", p:"Formó el primer gran imperio expansivo de los Andes antes que los incas, con capital cerca de la actual Ayacucho."},
+    {n:"Tiahuanaco o Tiwanaku", p:"Construyó la famosa Puerta del Sol, en las cercanías del lago Titicaca."},
+    {n:"Chavín", p:"Su templo principal, con galerías subterráneas, se ubica en la sierra de Áncash: Chavín de Huántar."},
+    {n:"Recuay", p:"Se reconoce por su cerámica pintada en blanco, rojo y negro, con figuras de felinos, en la región Áncash."},
+    {n:"Huanca", p:"Fue un pueblo guerrero del valle del Mantaro que luego se alió con los españoles en contra de los incas."},
+    {n:"Chachapoyas", p:"Llamados 'los guerreros de las nubes', construyeron la imponente fortaleza de Kuélap en la sierra nororiental."},
+    {n:"Kañaris", p:"Es un pueblo de la sierra de Lambayeque, con una fuerte tradición agrícola y ganadera en zonas altas."},
+    {n:"Inca", p:"Formó el imperio más extenso de la América precolombina, con el Cusco como capital."},
+    {n:"Qolla", p:"Fue un reino aimara junto al lago Titicaca, célebre por sus torres funerarias o chullpas."},
+    {n:"Lupaca", p:"Fue un reino aimara del altiplano, especializado en la crianza de grandes rebaños de camélidos junto al Titicaca."}
+  ],
+  selva: [
+    {n:"Chachapoyas (Selva Alta)", p:"En la ceja de selva, este pueblo construyó sarcófagos y mausoleos en los acantilados rocosos."},
+    {n:"Aguaruna o Awajún", p:"Es un pueblo históricamente guerrero de la selva norte, asentado en la cuenca del río Marañón."},
+    {n:"Shipibo-Conibo", p:"Se distingue por su cerámica y textiles con diseños geométricos llamados 'kené', en la cuenca del río Ucayali."},
+    {n:"Asháninka", p:"Es uno de los pueblos indígenas más numerosos de la Amazonía peruana, asentado en la selva central."},
+    {n:"Bora", p:"Pueblo de la Amazonía norte reconocido por sus máscaras y su pintura corporal hecha con tinte de huito."},
+    {n:"Yagua", p:"Habita cerca de Iquitos y es reconocido por sus vestimentas tradicionales hechas de fibras vegetales."},
+    {n:"Matsés", p:"Vive cerca de la frontera con Brasil y fue tradicionalmente conocido por su habilidad como cazadores con cerbatana."},
+    {n:"Harakbut", p:"Es un pueblo de la selva sur del Perú, asentado en la región de Madre de Dios."},
+    {n:"Amarakaeri", p:"Es un subgrupo harakbut de Madre de Dios, cercano a la Reserva Comunal que lleva su mismo nombre."},
+    {n:"Kukama-Kukamiria", p:"Es un pueblo ribereño de la Amazonía baja, con una vida y tradiciones muy ligadas a los grandes ríos."}
+  ]
+};
+
+let preguntas = [];
+let indice = 0;
+let aciertos = 0;
+let regionesActivas = [];
+
+const inicio = document.getElementById('inicio');
+const juego = document.getElementById('juego');
+const final = document.getElementById('final');
+const pistaEl = document.getElementById('pista');
+const opcionesEl = document.getElementById('opciones');
+const siguienteBtn = document.getElementById('siguiente');
+const contadorEl = document.getElementById('contador');
+const puntajeEl = document.getElementById('puntaje');
+const progresoEl = document.getElementById('progreso');
+
+document.querySelectorAll('.region-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    empezar([btn.dataset.region]);
+  });
+});
+
+document.getElementById('jugar').addEventListener('click', ()=>{
+  empezar(['costa','sierra','selva']);
+});
+
+document.getElementById('reiniciar').addEventListener('click', ()=>{
+  final.style.display='none';
+  inicio.style.display='block';
+});
+
+function mezclar(arr){
+  return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+}
+
+function empezar(regiones){
+  regionesActivas = regiones;
+  let banco = [];
+  regiones.forEach(r=> banco = banco.concat(culturas[r].map(c=>({...c, region:r}))) );
+  banco = mezclar(banco).slice(0, Math.min(10, banco.length));
+
+  preguntas = banco.map(item=>{
+    const mismaRegion = culturas[item.region].filter(c=>c.n!==item.n);
+    const distractores = mezclar(mismaRegion).slice(0,3).map(c=>c.n);
+    const opciones = mezclar([item.n, ...distractores]);
+    return { pista:item.p, correcta:item.n, opciones };
+  });
+
+  indice = 0;
+  aciertos = 0;
+  inicio.style.display='none';
+  final.style.display='none';
+  juego.style.display='block';
+  mostrarPregunta();
+}
+
+function mostrarPregunta(){
+  const q = preguntas[indice];
+  pistaEl.textContent = q.pista;
+  contadorEl.textContent = `Pregunta ${indice+1} / ${preguntas.length}`;
+  puntajeEl.textContent = `Aciertos: ${aciertos}`;
+  progresoEl.style.width = `${(indice/preguntas.length)*100}%`;
+  siguienteBtn.style.display='none';
+
+  opcionesEl.innerHTML='';
+  q.opciones.forEach(op=>{
+    const b = document.createElement('button');
+    b.className='opcion';
+    b.textContent = op;
+    b.addEventListener('click', ()=> responder(b, op, q.correcta));
+    opcionesEl.appendChild(b);
+  });
+}
+
+function responder(boton, elegido, correcta){
+  document.querySelectorAll('.opcion').forEach(b=>{
+    b.disabled = true;
+    if(b.textContent === correcta) b.classList.add('correcta');
+  });
+  if(elegido === correcta){
+    aciertos++;
+  } else {
+    boton.classList.add('incorrecta');
+  }
+  puntajeEl.textContent = `Aciertos: ${aciertos}`;
+  siguienteBtn.style.display='block';
+}
+
+siguienteBtn.addEventListener('click', ()=>{
+  indice++;
+  if(indice < preguntas.length){
+    mostrarPregunta();
+  } else {
+    progresoEl.style.width='100%';
+    terminar();
+  }
+});
+
+function terminar(){
+  juego.style.display='none';
+  final.style.display='block';
+  const total = preguntas.length;
+  let medalla, titulo;
+  const pct = aciertos/total;
+  if(pct === 1){ medalla='🏆'; titulo='¡Perfecto! Eres un experto en culturas del Perú'; }
+  else if(pct >= 0.7){ medalla='🥇'; titulo='¡Muy bien! Conoces bastante de nuestras raíces'; }
+  else if(pct >= 0.4){ medalla='🥈'; titulo='Buen intento, sigue aprendiendo'; }
+  else { medalla='🥉'; titulo='Puedes volver a intentarlo y mejorar tu puntaje'; }
+
+  document.querySelector('#final .medalla').textContent = medalla;
+  document.getElementById('resultado-titulo').textContent = titulo;
+  document.getElementById('resultado-texto').textContent = `Obtuviste ${aciertos} de ${total} respuestas correctas.`;
+}
+</script>
+
+</body>
+</html>
